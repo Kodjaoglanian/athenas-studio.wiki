@@ -22,7 +22,7 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 | **LoRA Adapters** | ✅ Multiple adapters, TUI configurable | ❌ None |
 | **Parallel Inference Slots** | ✅ Configurable batched decoding | ❌ None |
 | **Vector Store (RAG)** | ✅ Integrated, TUI configurable | ❌ None |
-| **OpenTelemetry Tracing** | ✅ OTLP export with sampling | ❌ None |
+| **OpenTelemetry Observability** | ✅ Traces + Logs + Metrics via OTLP, W3C trace context for dependency topology | ❌ None |
 | **IP Filtering** | ✅ Allowlist/denylist (CIDR) | ❌ None |
 | **RemoteBackend (TUI)** | ✅ Chat connects to detached server via HTTP | ❌ N/A |
 | **Self-Update** | ✅ `athenas update` | ❌ Manual |
@@ -44,3 +44,4 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 - **[Backends](Backends)** — llama.cpp and vLLM configuration
 - **[Deployment](Deployment)** — Production deployment guide
 - **[Architecture](Architecture)** — Internal codebase architecture
+- **[OpenTelemetry Observability](OpenTelemetry-Observability)** — OTEL traces, logs, metrics, and W3C trace context for dependency topology

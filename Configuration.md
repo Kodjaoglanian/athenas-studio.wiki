@@ -9,7 +9,7 @@ Data directory: `~/.athenas/data/`
 ## Full Config Reference
 
 ```toml
-version = "0.7.4"
+version = "0.9.15"
 
 [paths]
 models_dir = "~/.athenas/models"
@@ -59,10 +59,15 @@ max_documents = 0                  # 0 = unlimited
 default_top_k = 5                  # default search results count
 
 [server.otel]
-enabled = false                    # enable OpenTelemetry distributed tracing
-# endpoint = "http://localhost:4317"  # OTLP endpoint
-service_name = "athenas-studio"    # service name for traces
+enabled = false                    # enable OpenTelemetry (traces + logs + metrics)
+# endpoint = "http://localhost:4317"  # OTLP gRPC endpoint
+service_name = "athenas-studio"    # service name for traces, logs, metrics
 sample_ratio = 1.0                 # sampling ratio 0.0-1.0
+export_logs = true                 # export tracing events as OTEL logs via OTLP
+export_metrics = true              # export metrics via OTLP
+# service_namespace = "production" # service namespace
+# environment = "production"       # deployment environment name
+# service_instance_id = "host-123" # auto-generated from hostname+PID if not set
 
 [huggingface]
 # token = "hf_xxxxx"               # for gated models
@@ -126,9 +131,9 @@ max_documents = 0                  # 0 = unlimited, N = limit
 default_top_k = 5                  # number of results to retrieve
 ```
 
-## OpenTelemetry Tracing
+## OpenTelemetry Observability
 
-Distributed tracing with OTLP export for observability and performance analysis:
+Full OTEL support: distributed traces, logs, and metrics via OTLP gRPC. See the [OpenTelemetry Observability](OpenTelemetry-Observability) wiki page for details on W3C trace context extraction, resource attributes, and compatible collectors.
 
 ```toml
 [server.otel]
@@ -136,6 +141,11 @@ enabled = false
 endpoint = "http://localhost:4317"  # OTLP gRPC endpoint
 service_name = "athenas-studio"
 sample_ratio = 1.0                  # 0.0 = no traces, 1.0 = all traces
+export_logs = true                  # bridge tracing events to OTEL logs
+export_metrics = true               # export metrics via OTLP
+# service_namespace = "production"  # service namespace
+# environment = "production"        # deployment environment name
+# service_instance_id = "host-123"  # auto-generated from hostname+PID if not set
 ```
 
 ## IP Filtering
