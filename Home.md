@@ -12,7 +12,8 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 | **Session Management** | ✅ Server-side conversation history | ❌ None |
 | **KV Cache Slots** | ✅ Save/restore/erase slot checkpoints | ❌ None |
 | **Prometheus Metrics** | ✅ Native `/metrics` endpoint | ❌ None |
-| **Embeddings API** | ✅ `/v1/embeddings` | ✅ Limited |
+| **Embeddings API** | ✅ `/v1/embeddings` (GGUF + `--ubatch-size`) | ✅ Limited |
+| **Clef / Decision API** | ✅ `/v1/systemone` (choice, score, noul) | ❌ None |
 | **Function Calling** | ✅ Tool use with structured JSON | ✅ Limited |
 | **Multi-tenant API Keys** | ✅ Per-key quotas, rate limits, model access | ❌ Single key |
 | **Model Routing/Fallback** | ✅ Automatic failover chains | ❌ None |
@@ -36,6 +37,7 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 - **[TUI Guide](TUI-Guide)** — Terminal UI walkthrough
 - **[API Reference](API-Reference)** — Complete REST API documentation
 - **[Embeddings API](Embeddings-API)** — `/v1/embeddings` endpoint
+- **[Decision Models (Clef)](Decision-Models)** — `/v1/systemone` for typed decisions (not chat)
 - **[Function Calling](Function-Calling)** — Tool use and function calling
 - **[Multi-tenant API Keys](Multi-tenant-API-Keys)** — API key management
 - **[Model Routing](Model-Routing)** — Fallback chains and routing

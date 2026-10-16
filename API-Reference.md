@@ -119,6 +119,38 @@ POST /v1/embeddings
 
 Generate vector embeddings from text. See [Embeddings API](Embeddings-API) for details.
 
+### Decision models (System One / Clef)
+
+```
+POST /v1/systemone
+```
+
+Evaluate a **state** with typed **questions** for Clef and other llama.cpp decision models. **Do not** use chat or completions for Clef — Athenas rejects those endpoints with a clear error.
+
+**Request (minimal):**
+
+```json
+{
+  "state": "Checkout is failing and orders are blocked.",
+  "questions": {
+    "team": {
+      "type": "choice",
+      "instructions": "Which team?",
+      "criteria": {
+        "billing": "payments",
+        "technical": "bugs"
+      }
+    }
+  }
+}
+```
+
+Question types: `choice`, `score` (2–10 ordered levels), `noul` (yes/no probability).
+
+**Response:** `answers` keyed by question id, plus `usage` (usually `output_tokens: 0`).
+
+See [Decision Models (Clef)](Decision-Models) for examples, batch sizing, and auth notes.
+
 ### List Models
 
 ```

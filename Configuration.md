@@ -108,6 +108,20 @@ lora_paths = ["/path/to/adapter1.gguf", "/path/to/adapter2.gguf"]
 
 Or via TUI Server Panel (F5) → **LoRA Adapters** field (comma-separated paths).
 
+### Batch size
+
+`default_batch_size` controls llama-server `--batch-size` when starting the server or loading a model.
+
+| Model type | Athenas behavior |
+|------------|------------------|
+| Chat LLM | `--batch-size` only |
+| GGUF embeddings | `--batch-size` + `--ubatch-size` (same value) |
+| Clef / decision | `--batch-size` + `--ubatch-size` (same value) |
+
+Without aligned `--ubatch-size`, llama.cpp keeps a **512-token physical microbatch**, which breaks large `/v1/embeddings` inputs and `/v1/systemone` prompts even when config shows e.g. 1024. After changing batch size, **reload the model** so llama-server restarts.
+
+Set via TUI F4 (server panel), F5 (settings → `default_batch_size`), `athenas serve --batch-size`, or `POST /v1/models/load` with `batch_size`. Auto Resource Limits may lower the effective value to fit RAM.
+
 ### Parallel Inference Slots
 
 Parallel decoding slots enable batched inference for higher throughput in multi-user scenarios:

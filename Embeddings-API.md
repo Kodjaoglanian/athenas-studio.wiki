@@ -2,6 +2,12 @@
 
 The `/v1/embeddings` endpoint provides OpenAI-compatible text embeddings for semantic search, clustering, and retrieval-augmented generation (RAG).
 
+## Dedicated GGUF embedding models
+
+Athenas detects embedding architectures from GGUF metadata (e.g. EmbeddingGemma, EmbeddingGemma 2, nomic-bert). It enables llama-server **embedding mode**, caps context to the model's trained length, and refreshes an outdated **managed** `llama-server` once if the binary lacks the architecture.
+
+**Batch size:** the configured batch is passed as both `--batch-size` and `--ubatch-size`. llama.cpp defaults physical microbatch to **512**; without `--ubatch-size`, large embedding batches or long single inputs can fail or be capped at 512 tokens. Set `[inference] default_batch_size` in config, TUI F4/F5, or `athenas serve --batch-size`, then reload the model.
+
 ## Endpoint
 
 ```

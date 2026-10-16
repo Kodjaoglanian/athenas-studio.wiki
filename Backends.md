@@ -23,6 +23,21 @@ The llama.cpp backend runs `llama-server` as a subprocess and communicates via H
 - **Reasoning mode** — Configurable thinking budget for Qwen3.5, DeepSeek R1
 - **KV cache slots** — Parallel slots with save/restore/erase
 - **Jinja templates** — Proper chat template rendering with `--jinja` flag
+- **Clef decision models** — `POST /v1/systemone` via Athenas API (see [Decision Models](Decision-Models))
+- **Unknown architecture refresh** — Managed `~/.athenas/bin/llama-server` is re-downloaded **once** when a new GGUF architecture (e.g. `clef`) is not recognized; external binaries in PATH are never replaced
+
+### llama-server batch size and architecture refresh
+
+| Flag | Meaning |
+|------|---------|
+| `--batch-size` | Logical prompt batch |
+| `--ubatch-size` | Physical microbatch |
+
+For **dedicated GGUF embeddings** and **Clef**, Athenas sets **both** to the configured batch. For normal chat LLMs, only `--batch-size` is set (llama.cpp default `ubatch` 512 still applies to generative paths).
+
+Configure batch via `default_batch_size` in `~/.athenas/config.toml`, TUI server panel (F4) or settings (F5), or `athenas serve --batch-size N`. After changing batch for a loaded model, reload or restart so llama-server picks up new flags.
+
+If `/v1/systemone` fails with “current batch size: 512” while config shows a higher value, the running process likely started without `--ubatch-size` — upgrade Athenas (v0.9.30+) and reload the Clef model.
 
 ### Server Startup Flags
 
@@ -33,6 +48,7 @@ llama-server \
   --model <path> \
   --ctx-size 4096 \
   --batch-size 512 \
+  [--ubatch-size 512] \   # embeddings + Clef: same as batch-size
   --threads <auto> \
   --port <random> \
   --host 127.0.0.1 \
