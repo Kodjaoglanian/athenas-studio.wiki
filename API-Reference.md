@@ -204,6 +204,25 @@ Unload a model by ID to free memory.
 }
 ```
 
+### Per-Model Profile (Read / Hot-Update / Reset)
+
+```
+GET    /v1/models/:id/profile
+PUT    /v1/models/:id/profile
+DELETE /v1/models/:id/profile
+```
+
+Read, patch, or reset the per-model `ModelProfile` (`~/.athenas/profiles/<id>.toml`). Sampling fields (`temperature`, `top_p`, `min_p`, `top_k`, `repeat_penalty`, `presence_penalty`, `frequency_penalty`, `max_tokens`, `system_prompt`) apply immediately without reloading; allocation fields return `"reload_required": true`.
+
+```json
+{
+  "temperature": 0.25,
+  "min_p": 0.05,
+  "repeat_penalty": 1.08,
+  "max_tokens": 4096
+}
+```
+
 ### File Upload
 
 ```

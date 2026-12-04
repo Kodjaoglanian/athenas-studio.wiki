@@ -20,8 +20,10 @@ The llama.cpp backend runs `llama-server` as a subprocess and communicates via H
 - **GPU offloading** — Configurable GPU layers (`-1` for all)
 - **Flash attention** — Faster inference on supported hardware
 - **Multimodal** — Automatic mmproj detection for vision models
-- **Reasoning mode** — Configurable thinking budget for Qwen3.5, DeepSeek R1
-- **KV cache slots** — Parallel slots with save/restore/erase
+- **Reasoning mode** — Configurable thinking budget + separated `reasoning_content` in OpenAI SSE/JSON responses
+- **KV cache slots & quantization** — Parallel slots with save/restore/erase, `--cache-type-k`/`-v` (`f16`, `q8_0`, `q4_0`), and automatic `--slot-save-path` + `--cache-reuse 256`
+- **Speculative decoding** — Dedicated draft models (`dspark`/`dflash`/`eagle3` via `auto` or explicit path) and model-free N-gram modes (`ngram-cache`, `ngram-simple`, `ngram-mod`)
+- **Auto-recovery** — Automatically detects GPU `ErrorDeviceLost` resets and restarts the worker with halved `ubatch_size`
 - **Jinja templates** — Proper chat template rendering with `--jinja` flag
 - **Clef decision models** — `POST /v1/systemone` via Athenas API (see [Decision Models](Decision-Models))
 - **Unknown architecture refresh** — Managed `~/.athenas/bin/llama-server` is re-downloaded **once** when a new GGUF architecture (e.g. `clef`) is not recognized; external binaries in PATH are never replaced
@@ -33,7 +35,7 @@ The llama.cpp backend runs `llama-server` as a subprocess and communicates via H
 | `--batch-size` | Logical prompt batch |
 | `--ubatch-size` | Physical microbatch |
 
-For **dedicated GGUF embeddings** and **Clef**, Athenas sets **both** to the configured batch. For normal chat LLMs, only `--batch-size` is set (llama.cpp default `ubatch` 512 still applies to generative paths).
+For **dedicated GGUF embeddings** and **Clef**, Athenas sets **both** `--batch-size` and `--ubatch-size` to the configured batch. For normal chat LLMs, `ubatch_size` is decoupled (`default_ubatch_size`, default `512`) so large logical batches (`1024`/`2048`) do not trigger Vulkan `ErrorDeviceLost` on iGPUs.
 
 Configure batch via `default_batch_size` in `~/.athenas/config.toml`, TUI server panel (F4) or settings (F5), or `athenas serve --batch-size N`. After changing batch for a loaded model, reload or restart so llama-server picks up new flags.
 

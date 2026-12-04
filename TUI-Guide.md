@@ -92,12 +92,19 @@ The server panel (F5) provides full configuration for enterprise features, organ
 ### SERVER
 - **Host**, **Port**, **API Key**, **Max Concurrent**, **Rate Limit**, **Timeout**, **Max Body Size**, **CORS**, **Metrics**, **Compression**
 
-### OPTIMIZATION
-- **Backend**, **GPU Layers**, **Context Size**, **Batch Size**, **Threads**, **Flash Attention**, **Max Tokens**, **Temperature**, **Top P**, **Reasoning**, **Reasoning Budget**, **RAM Reserve**, **CPU Reserve**, **Auto Resource Limits**
+### Inference
+- **Backend**, **GPU Runtime**, **GPU Device**, **GPU Layers**, **Context Size**, **Batch Size**, **UBatch Size**, **Threads**, **Flash Attention**, **KV Cache Type** (`f16`/`q8_0`/`q4_0`), **Max Tokens**, **Temperature**, **Top P**, **Min P**, **Repeat Penalty**, **Reasoning**, **Reasoning Budget**
 
-### ADVANCED
+### Advanced
+- **RAM Reserve**, **CPU Reserve**, **Auto Resource Limits**
 - **Parallel Slots** — Parallel decoding slots for batched inference (1=safe, 4=fast)
 - **LoRA Adapters** — Comma-separated paths to `.gguf` LoRA adapter files
+- **Draft Model** — Left/Right to pick `(none)`, `auto` (sibling `dspark`/`dflash`), or a local draft GGUF
+- **Draft Max Tokens** / **Draft Min Ctx**
+- **Speculative Mode** — Left/Right to pick `none`, `ngram-cache`, `ngram-simple`, or `ngram-mod`
+- **Prompt Disk Cache** — Toggle ON/OFF for `--slot-save-path` + `--cache-reuse`
+
+*(Switching the selected **Model** loads its saved per-model profile from `~/.athenas/profiles/`, and edits are persisted per model and hot-applied to the running server.)*
 
 ### VECTOR STORE
 - **Vector Store** — Toggle ON/OFF to enable integrated RAG vector store

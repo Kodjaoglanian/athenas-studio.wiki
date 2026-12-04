@@ -10,7 +10,9 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 |---------|---------------|-----------|
 | **TUI / Headless** | ✅ Full TUI + CLI + API | ❌ GUI only |
 | **Session Management** | ✅ Server-side conversation history | ❌ None |
-| **KV Cache Slots** | ✅ Save/restore/erase slot checkpoints | ❌ None |
+| **KV Cache Slots & Disk Cache** | ✅ Save/restore/erase + automatic `--slot-save-path` | ❌ None |
+| **Per-Model Profiles** | ✅ `~/.athenas/profiles/*.toml` + hot-update API | ✅ Presets |
+| **KV Cache Quantization** | ✅ `f16`, `q8_0`, `q4_0` + decoupled `ubatch_size` | ✅ Partial |
 | **Prometheus Metrics** | ✅ Native `/metrics` endpoint | ❌ None |
 | **Embeddings API** | ✅ `/v1/embeddings` (GGUF + `--ubatch-size`) | ✅ Limited |
 | **Clef / Decision API** | ✅ `/v1/systemone` (choice, score, noul) | ❌ None |

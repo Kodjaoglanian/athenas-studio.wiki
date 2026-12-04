@@ -9,7 +9,7 @@ Data directory: `~/.athenas/data/`
 ## Full Config Reference
 
 ```toml
-version = "0.9.15"
+version = "0.11.0"
 
 [paths]
 models_dir = "~/.athenas/models"
@@ -19,12 +19,19 @@ data_dir = "~/.athenas/data"
 [inference]
 default_backend = "auto"           # auto, llama.cpp, vllm
 default_gpu_layers = -1            # -1 = all layers on GPU
+gpu_runtime = "auto"               # auto, cuda, rocm, vulkan, metal, cpu
+# gpu_device = 0                   # GPU index (0, 1, 2, ...). None = auto
 default_context_size = 4096        # context window size
-default_batch_size = 512           # prompt processing batch size
+default_batch_size = 512           # logical prompt processing batch size
+default_ubatch_size = 512          # physical GPU microbatch (decoupled from batch_size)
 default_threads = 0                # 0 = auto-detect (leaves 1 core free)
 flash_attention = true             # flash attention for faster inference
+kv_cache_type = "q8_0"             # f16, q8_0 (~50% less KV RAM), q4_0 (requires flash_attention)
 default_temperature = 0.7
 default_top_p = 0.9
+# default_min_p = 0.05             # optional min-p sampler
+# default_top_k = 40               # optional top-k sampler
+# default_repeat_penalty = 1.08    # optional repeat penalty
 default_max_tokens = 2048
 streaming_enabled = true
 # Reasoning/Thinking mode (Qwen3.5, DeepSeek R1, etc.)
@@ -37,6 +44,11 @@ auto_resource_limits = true        # auto-cap threads/ctx/batch based on hardwar
 # Advanced inference
 lora_paths = []                    # LoRA adapter paths (e.g. ["/path/to/adapter.gguf"])
 parallel_slots = 1                 # parallel decoding slots (1=safe, 4=fast but more RAM)
+# draft_model = "auto"             # none/empty=off, "auto"=sibling dspark/dflash, or GGUF path
+draft_max_tokens = 4               # max tokens proposed per draft step
+draft_min_ctx = 512
+spec_mode = "none"                 # none, ngram-cache, ngram-simple, ngram-mod (0 extra VRAM)
+prompt_cache_enabled = true        # persist KV prompt prefixes on disk (--slot-save-path + --cache-reuse)
 
 [server]
 default_host = "127.0.0.1"
@@ -108,19 +120,28 @@ lora_paths = ["/path/to/adapter1.gguf", "/path/to/adapter2.gguf"]
 
 Or via TUI Server Panel (F5) → **LoRA Adapters** field (comma-separated paths).
 
-### Batch size
+### Per-Model Profiles (`~/.athenas/profiles/`)
 
-`default_batch_size` controls llama-server `--batch-size` when starting the server or loading a model.
+Every model can override global `[inference]` defaults in `~/.athenas/profiles/<model-name>.toml` (managed automatically when you edit settings in TUI Server or via `PUT /v1/models/:id/profile`).
+
+- **Hot-updatable (no reload needed):** `temperature`, `top_p`, `min_p`, `top_k`, `repeat_penalty`, `presence_penalty`, `frequency_penalty`, `max_tokens`, `system_prompt`
+- **Reload-time settings:** `context_size`, `batch_size`, `ubatch_size`, `gpu_layers`, `flash_attention`, `kv_cache_type`, `parallel_slots`, `reasoning_enabled`, `reasoning_budget`, `draft_model`, `draft_max_tokens`, `spec_mode`, `prompt_cache_enabled`
+
+### Batch Size vs UBatch Size
+
+`default_batch_size` controls `--batch-size` (logical prompt batch) while `default_ubatch_size` controls `--ubatch-size` (physical GPU microbatch, clamped to `<= batch_size`).
 
 | Model type | Athenas behavior |
 |------------|------------------|
-| Chat LLM | `--batch-size` only |
+| Chat LLM | `--batch-size` and decoupled `--ubatch-size` (keeping `ubatch` at `256–512` prevents Vulkan `ErrorDeviceLost` on iGPUs even with large `batch_size`) |
 | GGUF embeddings | `--batch-size` + `--ubatch-size` (same value) |
 | Clef / decision | `--batch-size` + `--ubatch-size` (same value) |
 
-Without aligned `--ubatch-size`, llama.cpp keeps a **512-token physical microbatch**, which breaks large `/v1/embeddings` inputs and `/v1/systemone` prompts even when config shows e.g. 1024. After changing batch size, **reload the model** so llama-server restarts.
+### KV Cache Quantization, N-Gram Speculative Decoding & Prompt Disk Cache
 
-Set via TUI F4 (server panel), F5 (settings → `default_batch_size`), `athenas serve --batch-size`, or `POST /v1/models/load` with `batch_size`. Auto Resource Limits may lower the effective value to fit RAM.
+- **`kv_cache_type` (`f16`, `q8_0`, `q4_0`):** Requires `flash_attention = true`. `q8_0` (default) cuts KV cache memory and memory-bandwidth pressure by ~50% on long contexts with negligible quality impact.
+- **`spec_mode` (`none`, `ngram-cache`, `ngram-simple`, `ngram-mod`):** Model-free speculative decoding using `--spec-type` (0 extra VRAM). `ngram-cache` is especially effective for coding agents (code edits, diffs, JSON).
+- **`prompt_cache_enabled`:** Enables `--slot-save-path ~/.athenas/cache/slots/<model>` and `--cache-reuse 256` so large system/tool prompts restore quickly across restarts.
 
 ### Parallel Inference Slots
 
