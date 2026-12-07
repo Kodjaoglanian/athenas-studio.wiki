@@ -105,6 +105,22 @@ athenas config set inference.default_backend llama.cpp
 athenas config init
 ```
 
+### `athenas mcp`
+
+Run Athenas Studio as a Model Context Protocol (MCP) server over stdio (JSON-RPC 2.0).
+
+```bash
+athenas mcp
+athenas mcp --url http://127.0.0.1:8086 --api-key sk-ath-...
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--url` | from `config.toml` | Athenas API server URL |
+| `--api-key` | `ATHENAS_API_KEY` / `tui_key.json` | Optional API key |
+
+See [MCP Server](MCP-Server) for client configuration and the full tool/resource/prompt catalog.
+
 ### `athenas hardware`
 
 Show detected hardware (CPU, GPU, memory).

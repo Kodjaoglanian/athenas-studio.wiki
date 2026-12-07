@@ -119,6 +119,15 @@ curl http://127.0.0.1:8080/v1/messages \
   }'
 ```
 
+### Model Context Protocol (MCP)
+
+```
+POST /mcp
+POST /v1/mcp
+```
+
+Full JSON-RPC 2.0 MCP endpoint (`initialize`, `ping`, `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get`). See [MCP Server](MCP-Server) for all 10 tools, 4 resources, 2 prompts, and stdio (`athenas mcp`) setup.
+
 ### Text Completions
 
 ```

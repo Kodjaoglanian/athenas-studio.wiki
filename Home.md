@@ -13,6 +13,7 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 | **KV Cache Slots & Disk Cache** | ✅ Save/restore/erase + automatic `--slot-save-path` | ❌ None |
 | **Per-Model Profiles** | ✅ `~/.athenas/profiles/*.toml` + hot-update API | ✅ Presets |
 | **KV Cache Quantization** | ✅ `f16`, `q8_0`, `q4_0` + decoupled `ubatch_size` | ✅ Partial |
+| **Native MCP Server** | ✅ `athenas mcp` (stdio) + `POST /mcp` (10 tools, 4 resources, 2 prompts) | ❌ None |
 | **OpenAI & Anthropic APIs** | ✅ `/v1/chat/completions`, `/v1/responses`, **`/v1/messages`** (Claude Code) | ✅ OpenAI only |
 | **SSD/NVMe & MoE Offload** | ✅ `--load-mode dio/mmap`, `--lazy-mode`, `--cpu-moe`, `--moe-cache-mib` | ❌ Limited |
 | **Speculative Decoding** | ✅ Draft models (`auto`/GGUF), **`draft-mtp`**, & `ngram-*` | ❌ None |
@@ -41,6 +42,7 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 - **[CLI Commands](CLI-Commands)** — Complete CLI command reference
 - **[TUI Guide](TUI-Guide)** — Terminal UI walkthrough
 - **[API Reference](API-Reference)** — Complete REST API documentation
+- **[MCP Server](MCP-Server)** — Model Context Protocol (`athenas mcp` stdio & `POST /mcp` HTTP)
 - **[Embeddings API](Embeddings-API)** — `/v1/embeddings` endpoint
 - **[Decision Models (Clef)](Decision-Models)** — `/v1/systemone` for typed decisions (not chat)
 - **[Function Calling](Function-Calling)** — Tool use and function calling
