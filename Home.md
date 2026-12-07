@@ -13,6 +13,9 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 | **KV Cache Slots & Disk Cache** | ✅ Save/restore/erase + automatic `--slot-save-path` | ❌ None |
 | **Per-Model Profiles** | ✅ `~/.athenas/profiles/*.toml` + hot-update API | ✅ Presets |
 | **KV Cache Quantization** | ✅ `f16`, `q8_0`, `q4_0` + decoupled `ubatch_size` | ✅ Partial |
+| **OpenAI & Anthropic APIs** | ✅ `/v1/chat/completions`, `/v1/responses`, **`/v1/messages`** (Claude Code) | ✅ OpenAI only |
+| **SSD/NVMe & MoE Offload** | ✅ `--load-mode dio/mmap`, `--lazy-mode`, `--cpu-moe`, `--moe-cache-mib` | ❌ Limited |
+| **Speculative Decoding** | ✅ Draft models (`auto`/GGUF), **`draft-mtp`**, & `ngram-*` | ❌ None |
 | **Prometheus Metrics** | ✅ Native `/metrics` endpoint | ❌ None |
 | **Embeddings API** | ✅ `/v1/embeddings` (GGUF + `--ubatch-size`) | ✅ Limited |
 | **Clef / Decision API** | ✅ `/v1/systemone` (choice, score, noul) | ❌ None |

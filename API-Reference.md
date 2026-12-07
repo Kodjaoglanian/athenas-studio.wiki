@@ -14,6 +14,12 @@ If `api_key` is set in the config (`[server] api_key = "..."`), all requests mus
 Authorization: Bearer <api_key>
 ```
 
+For Anthropic `/v1/messages` clients (such as Claude Code or the Anthropic SDK), you can also pass:
+
+```
+x-api-key: <api_key>
+```
+
 For multi-tenant API keys, see [Multi-tenant API Keys](Multi-tenant-API-Keys).
 
 ## Endpoints
@@ -89,6 +95,28 @@ data: {"id":"chatcmpl-xxx","object":"chat.completion.chunk","created":1234567890
 data: {"id":"chatcmpl-xxx","object":"chat.completion.chunk","created":1234567890,"model":"llama-2-7b-chat","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":10,"completion_tokens":2,"total_tokens":12}}
 
 data: [DONE]
+```
+
+### Anthropic Messages API
+
+```
+POST /v1/messages
+```
+
+Anthropic-compatible Messages endpoint (for Claude Code and Anthropic SDKs), supporting `system` (string or blocks), `messages` (text, base64/URL images, `tool_use`, `tool_result`), `tools`, `tool_choice`, `thinking` blocks, `x-api-key` authentication, and Anthropic-format SSE streaming (`message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`, `message_stop`).
+
+```bash
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8080
+export ANTHROPIC_API_KEY=local
+
+curl http://127.0.0.1:8080/v1/messages \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: local" \
+  -d '{
+    "model": "MiniCPM5-15B-A2.5B-Q4_K_M",
+    "max_tokens": 512,
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'
 ```
 
 ### Text Completions

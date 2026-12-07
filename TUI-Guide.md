@@ -101,8 +101,13 @@ The server panel (F5) provides full configuration for enterprise features, organ
 - **LoRA Adapters** — Comma-separated paths to `.gguf` LoRA adapter files
 - **Draft Model** — Left/Right to pick `(none)`, `auto` (sibling `dspark`/`dflash`), or a local draft GGUF
 - **Draft Max Tokens** / **Draft Min Ctx**
-- **Speculative Mode** — Left/Right to pick `none`, `ngram-cache`, `ngram-simple`, or `ngram-mod`
+- **Speculative Mode** — Left/Right to pick `none`, `draft-mtp`, `ngram-cache`, `ngram-simple`, or `ngram-mod`
 - **Prompt Disk Cache** — Toggle ON/OFF for `--slot-save-path` + `--cache-reuse`
+- **Model Load Mode** — Left/Right to pick `auto`, `mmap`, `mlock`, `mmap+mlock`, `dio` (DirectIO NVMe), or `none`
+- **NVMe Lazy Loading** — Left/Right to pick `auto`, `on` (stream large tensors from disk; requires `mmap`), or `off`
+- **MoE Offload** — Left/Right to pick `off`, `all-cpu` (`--cpu-moe`), or `first-n-layers` (`--n-cpu-moe`)
+- **MoE CPU Layers** — Number of initial MoE layers kept in CPU RAM when `MoE Offload = first-n-layers`
+- **MoE GPU Cache (MiB)** — Optional VRAM cache size for hot MoE experts kept on CPU (`0` = off)
 
 *(Switching the selected **Model** loads its saved per-model profile from `~/.athenas/profiles/`, and edits are persisted per model and hot-applied to the running server.)*
 
