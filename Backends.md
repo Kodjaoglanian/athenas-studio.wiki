@@ -23,7 +23,7 @@ The llama.cpp backend runs `llama-server` as a subprocess and communicates via H
 - **Reasoning mode** — Configurable thinking budget + separated `reasoning_content` in OpenAI SSE/JSON responses
 - **KV cache slots & quantization** — Parallel slots with save/restore/erase, `--cache-type-k`/`-v` (`f16`, `q8_0`, `q4_0`), and automatic `--slot-save-path` + `--cache-reuse 256`
 - **Speculative decoding** — Dedicated draft models (`dspark`/`dflash`/`eagle3` via `auto` or explicit path), built-in Multi-Token Prediction (`draft-mtp`), and model-free N-gram modes (`ngram-cache`, `ngram-simple`, `ngram-mod`)
-- **SSD/NVMe & MoE tiering** — Configurable `--load-mode` (`mmap`, `dio` DirectIO, `mlock`), `--lazy-mode` on-demand tensor streaming, and manual MoE expert offloading (`--cpu-moe`, `--n-cpu-moe`, `--moe-cache-mib`) guarded by runtime `--help` capability probing
+- **SSD/NVMe & MoE tiering** — Configurable `--load-mode` (`mmap`, `dio` DirectIO, `mlock`), `--lazy-mode` on-demand tensor streaming, and manual MoE expert offloading (`--cpu-moe`, `--n-cpu-moe`, `--moe-cache-mib`, `--moe-cache-cpu-share`) guarded by runtime `--help` capability probing
 - **Auto-recovery** — Automatically detects GPU `ErrorDeviceLost` resets and restarts the worker with halved `ubatch_size`
 - **Jinja templates** — Proper chat template rendering with `--jinja` flag
 - **Clef decision models** — `POST /v1/systemone` via Athenas API (see [Decision Models](Decision-Models))

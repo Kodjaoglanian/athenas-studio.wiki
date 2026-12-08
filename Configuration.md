@@ -54,6 +54,7 @@ lazy_mode = "auto"                 # auto, on, off (stream large tensors on dema
 moe_offload = "off"                # off, all-cpu (--cpu-moe), first-n-layers (--n-cpu-moe)
 moe_cpu_layers = 0                 # first N MoE layers kept in CPU RAM when moe_offload = "first-n-layers"
 moe_cache_mib = 0                  # GPU cache (MiB) for hot MoE experts kept on CPU (0 = disabled)
+moe_cache_cpu_share = 0.0          # fraction (0.0-1.0) of MoE cache misses computed on CPU (--moe-cache-cpu-share)
 
 [server]
 default_host = "127.0.0.1"
@@ -130,7 +131,7 @@ Or via TUI Server Panel (F5) → **LoRA Adapters** field (comma-separated paths)
 Every model can override global `[inference]` defaults in `~/.athenas/profiles/<model-name>.toml` (managed automatically when you edit settings in TUI Server or via `PUT /v1/models/:id/profile`).
 
 - **Hot-updatable (no reload needed):** `temperature`, `top_p`, `min_p`, `top_k`, `repeat_penalty`, `presence_penalty`, `frequency_penalty`, `max_tokens`, `system_prompt`
-- **Reload-time settings:** `context_size`, `batch_size`, `ubatch_size`, `gpu_layers`, `flash_attention`, `kv_cache_type`, `parallel_slots`, `reasoning_enabled`, `reasoning_budget`, `draft_model`, `draft_max_tokens`, `spec_mode`, `prompt_cache_enabled`, `load_mode`, `lazy_mode`, `moe_offload`, `moe_cpu_layers`, `moe_cache_mib`
+- **Reload-time settings:** `context_size`, `batch_size`, `ubatch_size`, `gpu_layers`, `flash_attention`, `kv_cache_type`, `parallel_slots`, `reasoning_enabled`, `reasoning_budget`, `draft_model`, `draft_max_tokens`, `spec_mode`, `prompt_cache_enabled`, `load_mode`, `lazy_mode`, `moe_offload`, `moe_cpu_layers`, `moe_cache_mib`, `moe_cache_cpu_share`
 
 ### Batch Size vs UBatch Size
 
@@ -150,7 +151,7 @@ Every model can override global `[inference]` defaults in `~/.athenas/profiles/<
   - `ngram-*` modes provide model-free speculative decoding (0 extra VRAM); `ngram-cache` is especially effective for coding agents (code edits, diffs, JSON).
 - **`prompt_cache_enabled`:** Enables `--slot-save-path ~/.athenas/cache/slots/<model>` and `--cache-reuse 256` so large system/tool prompts restore quickly across restarts.
 - **`load_mode` (`auto`, `mmap`, `mlock`, `mmap+mlock`, `dio`, `none`) & `lazy_mode` (`auto`, `on`, `off`):** Control how weights are read from SSD/NVMe. `dio` uses DirectIO (bypassing the OS page cache; falls back to `mmap` if unsupported), while `lazy_mode = "on"` streams large cold tensors on demand from disk (requires `mmap`).
-- **`moe_offload` (`off`, `all-cpu`, `first-n-layers`), `moe_cpu_layers`, `moe_cache_mib`:** Manual MoE expert tiering — keeps attention, KV cache, and shared experts on GPU while placing routed experts in CPU RAM (`--cpu-moe` or `--n-cpu-moe N`), with an optional `--moe-cache-mib` GPU cache for hot experts.
+- **`moe_offload` (`off`, `all-cpu`, `first-n-layers`), `moe_cpu_layers`, `moe_cache_mib`, `moe_cache_cpu_share`:** Manual MoE expert tiering — keeps attention, KV cache, and shared experts on GPU while placing routed experts in CPU RAM (`--cpu-moe` or `--n-cpu-moe N`), with an optional `--moe-cache-mib` GPU cache for hot experts and `--moe-cache-cpu-share` (`0.0–1.0`) to compute a fraction of cache misses on CPU instead of uploading over PCIe.
 
 ### Parallel Inference Slots
 

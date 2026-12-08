@@ -108,6 +108,7 @@ The server panel (F5) provides full configuration for enterprise features, organ
 - **MoE Offload** — Left/Right to pick `off`, `all-cpu` (`--cpu-moe`), or `first-n-layers` (`--n-cpu-moe`)
 - **MoE CPU Layers** — Number of initial MoE layers kept in CPU RAM when `MoE Offload = first-n-layers`
 - **MoE GPU Cache (MiB)** — Optional VRAM cache size for hot MoE experts kept on CPU (`0` = off)
+- **MoE Cache CPU Share** — Fraction `0.0–1.0` of MoE cache misses computed on CPU instead of GPU upload (`--moe-cache-cpu-share`)
 
 *(Switching the selected **Model** loads its saved per-model profile from `~/.athenas/profiles/`, and edits are persisted per model and hot-applied to the running server.)*
 
