@@ -6,9 +6,11 @@ Athenas Studio supports multiple inference backends, each optimized for differen
 
 | Backend | Type | Best For | GPU Support |
 |---------|------|----------|-------------|
-| **llama.cpp** | Local subprocess | Single-user, GGUF, CPU/GPU mix, multimodal | CUDA, ROCm, Vulkan, Metal |
+| **llama.cpp** | Local subprocess | Single-user, GGUF, CPU/GPU mix, multimodal, MoE tiering | CUDA, ROCm, Vulkan, Metal |
 | **vLLM** | Python server | High-throughput, multi-user, PagedAttention | CUDA, ROCm |
-| **auto** | Auto-detect | Automatic selection based on hardware | Depends |
+| **ONNX** | In-process ORT | `.onnx` / GenAI ONNX model directories | CPU (optional CUDA/ROCm/DirectML/CoreML) |
+| **Magnitude** | Singleton local daemon (`127.0.0.1:10100`) | Running Magnitude-supported GGUFs behind Athenas's APIs/MCP/TUI | Managed by Magnitude |
+| **auto** | Auto-detect | ONNX for `.onnx`/ONNX dirs, llama.cpp for GGUF | Depends |
 
 ## llama.cpp Backend
 
@@ -122,6 +124,48 @@ athenas serve model.gguf --backend vllm --port 8080
 - Larger memory footprint than llama.cpp
 - No multimodal support (yet)
 - No KV cache slot management
+
+## Magnitude Backend
+
+The Magnitude backend integrates [Magnitude](https://github.com/magnitudedev/magnitude) as a pluggable local inference engine behind Athenas Studio's APIs (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `athenas mcp`, API keys, rate limiting, OpenTelemetry, and TUI).
+
+### Setup
+
+```bash
+# Linux / macOS
+curl -fsSL https://magnitude.dev/install.sh | sh
+
+# Windows (PowerShell)
+irm https://magnitude.dev/install.ps1 | iex
+```
+
+Verify detection with:
+
+```bash
+athenas backend list
+```
+
+### Usage
+
+```bash
+athenas serve model.gguf --backend magnitude --port 8080
+athenas chat model.gguf --backend magnitude
+athenas config set inference.default_backend magnitude
+```
+
+Or select `magnitude` in the TUI under **Server → Inference → Backend** or **Settings → Backend**.
+
+### How It Works
+
+1. **Singleton daemon attachment:** Probes `GET http://127.0.0.1:10100/health` (override with `ATHENAS_MAGNITUDE_URL`). If Magnitude (or the Magnitude Desktop app) is already running, Athenas attaches without spawning a duplicate process; otherwise it starts `magnitude serve` in the background.
+2. **Model discovery & lifecycle:** Registers the model's folder via `magnitude models folders add <dir>`, resolves the Magnitude model ID via `magnitude models list --json` (or `/inference/v1/models`), and loads/stops models with `magnitude models load <id>` and `magnitude models stop <id>`.
+3. **Inference:** Proxies chat and SSE streaming (including tool calls and `reasoning_content`) to `POST /inference/v1/chat/completions`. Legacy completion calls are adapted transparently to chat.
+
+### Limitations
+
+- Magnitude runs as a **singleton daemon per user** on port `10100`
+- Does not expose native `/v1/embeddings` or Clef `/v1/systemone` endpoints
+- Only supports model families recognized by Magnitude's engine (use `llama.cpp` for cutting-edge or custom GGUF architectures)
 
 ## Auto Backend
 

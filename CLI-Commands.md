@@ -30,7 +30,7 @@ athenas chat --backend llama.cpp --gpu-layers -1 --context-size 4096
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--backend` | `auto` | Backend: `auto`, `llama.cpp`, `vllm` |
+| `--backend` | `auto` | Backend: `auto`, `llama.cpp`, `vllm`, `onnx`, `magnitude` |
 | `--gpu-layers` | `-1` | GPU layers to offload (-1 = all) |
 | `--context-size` | `4096` | Context window size |
 

@@ -2,7 +2,7 @@
 
 > **A powerful CLI/TUI tool for running LLM models locally with CUDA, ROCm, and vLLM support. Compatible with HuggingFace model hub and OpenAI API.**
 
-Athenas Studio is an enterprise-grade local LLM inference platform that provides a TUI (Terminal User Interface), CLI, and an OpenAI-compatible API server. It supports multiple backends (llama.cpp, vLLM), multi-model management, session management with KV cache persistence, and production features like rate limiting, metrics, and audit logging.
+Athenas Studio is an enterprise-grade local LLM inference platform that provides a TUI (Terminal User Interface), CLI, and an OpenAI-compatible API server. It supports multiple pluggable backends (llama.cpp, vLLM, ONNX Runtime, Magnitude), multi-model management, session management with KV cache persistence, and production features like rate limiting, metrics, and audit logging.
 
 ## Key Differentiators vs LM Studio
 
@@ -50,7 +50,7 @@ Athenas Studio is an enterprise-grade local LLM inference platform that provides
 - **[Model Routing](Model-Routing)** — Fallback chains and routing
 - **[Audit Logging](Audit-Logging)** — Compliance audit trail
 - **[Session & Slot Management](Session-and-Slot-Management)** — KV cache persistence
-- **[Backends](Backends)** — llama.cpp and vLLM configuration
+- **[Backends](Backends)** — llama.cpp, vLLM, ONNX Runtime, and Magnitude configuration
 - **[Deployment](Deployment)** — Production deployment guide
 - **[Architecture](Architecture)** — Internal codebase architecture
 - **[OpenTelemetry Observability](OpenTelemetry-Observability)** — OTEL traces, logs, metrics, and W3C trace context for dependency topology
